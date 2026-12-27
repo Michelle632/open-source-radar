@@ -8,12 +8,15 @@ const html = readFileSync(new URL("../site/issues/index.html", import.meta.url),
 const app = readFileSync(new URL("../site/assets/app.js", import.meta.url), "utf8");
 const i18n = i18nSource();
 
+// The helper lives in site.js (every page loads it first); app.js, merge-card.js and first-pr.js call it.
+const site = readFileSync(new URL("../site/assets/site.js", import.meta.url), "utf8");
 function claim() {
-  const block = app.match(/  const STAR_NUDGE_KEY = [\s\S]*?\n  }\n/)?.[0];
-  assert.ok(block, "star nudge helper is present");
-  const context = {};
-  vm.runInNewContext(`${block}\nthis.claimStarNudge = claimStarNudge;`, context);
-  return context.claimStarNudge;
+  const window = { __radarChromeNoRun: true };
+  vm.runInNewContext(site, { window, URLSearchParams, Intl });
+  assert.equal(typeof window.RadarChrome.claimStarNudge, "function", "star nudge helper is present");
+  assert.equal(window.RadarChrome.STAR_NUDGE_KEY, "radar-star-nudge");
+  assert.match(app, /window\.RadarChrome\?\.claimStarNudge\?\.\(storage\)/, "app.js uses the shared helper");
+  return window.RadarChrome.claimStarNudge;
 }
 
 function memoryStorage(initial = {}) {

@@ -108,6 +108,15 @@
     return next;
   }
 
+  // True when an issue tracked in `before` (claimed, forked or pr) is merged in `after`: the moment
+  // /first-pr/ shows its one-time star line. Issues that arrive already merged (an import of past pull
+  // requests) and "done" by your own say-so don't count.
+  function newlyMerged(before, after) {
+    if (!isPlainObject(before) || !isPlainObject(after)) return false;
+    return Object.entries(after).some(([url, entry]) =>
+      entry?.status === "merged" && isPlainObject(before[url]) && before[url].status !== "merged");
+  }
+
   // Done by your own say-so: kept apart from a merge GitHub confirms, so the tracker never claims
   // a merged pull request it didn't find.
   function markDone(state, url, today) {
@@ -581,7 +590,7 @@
   }
 
   const api = {
-    KEY, STATUSES, load, track, setStatus, untrack, nextStatus, today, save, update, markDone,
+    KEY, STATUSES, load, track, setStatus, untrack, nextStatus, today, save, update, markDone, newlyMerged,
     STEPS, CHECK_EVERY, parsePrUrl, parseIssueUrl, parseLogin, fromTimeline, fromPull, apiError,
     derive, sync, due, plan, checkAll, loadChecks, saveChecks, updateChecks, newerChecks, nextStep, forYouUrl,
     importUrl, closingIssue, fromSearch, importPrs, issueTitles, addFound,

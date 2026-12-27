@@ -159,6 +159,9 @@
     importNone: (login) => t("firstPr.importNone", { login }),
     importDone: () => t("firstPr.importDone"),
     importFailed: () => t("firstPr.importFailed"),
+    starMerged: () => t("starNudge.merged"),
+    starNever: () => t("starNudge.never"),
+    starDismiss: () => t("starNudge.dismiss"),
   };
 
   const USER_KEY = "radar-github-user";
@@ -194,6 +197,8 @@
   let importing = false;
   let importNote = null;
   let refillDraft = null;
+  // The one-time star line, shown above the list once a tracked issue turns merged (see noticeMerge).
+  let starLine = false;
 
   const body = document.createElement("div");
   const live = el("p", "visually-hidden");
@@ -257,8 +262,27 @@
   // Another tab (the home page, /for-you/, a second /first-pr/) may have written since this one
   // last read, so every write starts from what is stored now and changes only its own issue.
   function change(edit) {
+    const before = state;
     state = tracker.update(storage, edit, state);
+    noticeMerge(before, state);
     changeChecks((fresh) => fresh);
+  }
+  // The first time any tracked issue moves to merged in this browser, one quiet star line. The shared
+  // key (site.js) means it never shows again, here or on any other page.
+  function noticeMerge(before, after) {
+    if (!starLine && tracker.newlyMerged?.(before, after) && window.RadarChrome?.claimStarNudge?.(storage)) starLine = true;
+  }
+  function starNote() {
+    const box = el("p", "star-nudge my-prs-star");
+    const lead = el("span");
+    lead.innerHTML = text.starMerged(); // our own message, with the link to the repository
+    const dismiss = keyed(button(text.starDismiss()), "star-dismiss");
+    dismiss.addEventListener("click", () => {
+      starLine = false;
+      render("heading");
+    });
+    box.append(lead, " ", el("span", "", text.starNever()), " ", dismiss);
+    return box;
   }
   function changeChecks(edit) {
     checks = tracker.updateChecks(storage, (fresh) => {
@@ -755,6 +779,7 @@
       if (active.length) head.append(syncLine(active));
       const warning = problemNote();
       if (warning) nodes.push(warning);
+      if (starLine) nodes.push(starNote());
       const list = el("ol", "my-prs-list");
       for (const url of urls) list.append(row(url));
       nodes.push(list, userBlock());
@@ -800,7 +825,9 @@
   // Tracking or untracking in another tab (the home page) shows up here without a reload.
   window.addEventListener("storage", (event) => {
     if (event.key !== null && !String(event.key).startsWith("radar-")) return;
+    const before = state;
     state = tracker.load(storage);
+    noticeMerge(before, state);
     checks = tracker.loadChecks(storage);
     login = tracker.parseLogin(read(USER_KEY));
     limit = Number(read(LIMIT_KEY)) > Date.now() ? Number(read(LIMIT_KEY)) : 0;

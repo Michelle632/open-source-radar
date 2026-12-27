@@ -272,7 +272,10 @@ def hero(ctx: common.Context, counts: dict[str, int], community: dict[str, Any])
         f'          <figcaption class="crowd-cap" id="crowd-caption"><p{caption_attrs}>{caption}</p>'
         f'<p class="crowd-src meta">GitHub API, {_date(stats.get("as_of", community.get("checked", "")))}</p>'
         f'<a class="arrow-link" href="{common.REPO_URL}/contribute"><span data-i18n="home.crowdLink">Make your '
-        f"first pull request to Radar</span>{ICON_ARROW}</a></figcaption>",
+        f"first pull request to Radar</span>{ICON_ARROW}</a>"
+        # Where the code lives, said plainly. No star ask in the hero.
+        f'<p class="crowd-code" data-i18n-html="home.openSource">Radar is open source. '
+        f'<a href="{common.REPO_URL}">See the code on GitHub</a></p></figcaption>',
         "        </figure>",
         "      </div>",
         "    </section>",

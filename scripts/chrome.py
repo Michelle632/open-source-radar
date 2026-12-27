@@ -767,14 +767,10 @@ BRAND_MARK = (
     '<circle cx="32" cy="32" r="28" /><circle cx="32" cy="32" r="14" /><circle class="dot" cx="32" cy="32" r="5" />'
     "</svg>"
 )
-GITHUB_ICON = (
-    '<svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 '
-    "3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82"
-    "-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64"
-    "-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36"
-    ".09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29"
-    ".25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-    '"/></svg>'
+# The Star button's glyph: an outlined five-point star, drawn with currentColor like the other icons.
+STAR_ICON = (
+    '<svg class="star-glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+    '<path d="M8 1.75l1.93 3.91 4.32.63-3.13 3.05.74 4.3L8 11.61l-3.86 2.03.74-4.3L1.75 6.29l4.32-.63z"/></svg>'
 )
 TRACK_ICON = (
     '<svg class="track-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
@@ -904,7 +900,7 @@ def header_html(up: str, page: str | None, section: str | None, site: Site) -> l
     if site.has("my-prs"):
         tracked = (
             f'    <a class="tracked-link" href="{esc(rel_href(DEST["my-prs"].href, up, page))}" data-dest="my-prs">'
-            f'{TRACK_ICON}<span aria-hidden="true"><span data-i18n="nav.tracked">Tracked</span> '
+            f'{TRACK_ICON}<span aria-hidden="true"><span class="tracked-word" data-i18n="nav.tracked">Tracked</span> '
             '<span class="nav-count" data-tracked-count></span></span>'
             '<span class="visually-hidden" data-tracked-label></span></a>'
         )
@@ -913,21 +909,28 @@ def header_html(up: str, page: str | None, section: str | None, site: Site) -> l
         *announce_html(up, page, site),
         '<header class="site-header" id="top" data-chrome>',
         '  <div class="wrap header-inner">',
+        # On the narrowest phones (and on small ones while the tracked count shows) the name shortens to
+        # "Radar"; the link's label keeps the full name.
         f'    <a class="brand" href="{home}" aria-label="Open Source Radar home" data-i18n-aria-label="brandHome">'
-        f"{BRAND_MARK}<span>Open Source Radar</span></a>",
+        f'{BRAND_MARK}<span><span class="brand-long">Open Source </span>Radar</span></a>',
         '    <nav class="site-nav" id="site-nav" aria-label="Main" data-i18n-aria-label="mainNav">',
         '     <ul class="nav-list" role="list">',
         *nav,
         "     </ul>",
+        # One theme button. On wide screens it sits with the tools at the right; below 61.25rem it is the
+        # last row of the Menu sheet, so the phone bar keeps room for Star and the tracked count.
+        '     <div class="nav-theme">',
+        '      <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" '
+        'title="Switch color theme"',
+        f'        data-i18n-aria-label="theme" data-i18n-title="theme">{THEME_ICONS}'
+        '<span class="theme-label" data-i18n="theme">Switch color theme</span></button>',
+        "     </div>",
         "    </nav>",
         '    <div class="nav-tools" id="nav-tools">',
         *([tracked] if tracked else []),
         f'    <a href="{REPO}" class="icon-button repo-link star-cta" title="Star Open Source Radar on GitHub" '
-        f'data-i18n-title="nav.starLabel">{GITHUB_ICON}<span class="visually-hidden" data-i18n="nav.star">Star</span>'
+        f'data-i18n-title="nav.starLabel">{STAR_ICON}<span class="star-label" data-i18n="nav.star">Star</span>'
         '<span class="repo-stars" id="repo-stars"></span></a>',
-        '    <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" '
-        'title="Switch color theme"',
-        f'      data-i18n-aria-label="theme" data-i18n-title="theme">{THEME_ICONS}</button>',
         f'    <a class="icon-button menu-toggle" href="#site-map" aria-label="Menu" data-i18n-aria-label="nav.menu">'
         f"{MENU_ICONS}</a>",
         "    </div>",

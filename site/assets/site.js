@@ -87,7 +87,14 @@
     try { formatted = new Intl.NumberFormat(locale).format(count); } catch (e) { /* old browser */ }
     doc.querySelectorAll("[data-tracked-count]").forEach((node) => { node.textContent = count ? formatted : ""; });
     doc.querySelectorAll("[data-tracked-label]").forEach((node) => {
-      node.textContent = count ? t("nav.myPrsCount", { count: formatted }) : "";
+      const label = count ? t("nav.myPrsCount", { count: formatted }) : "";
+      node.textContent = label;
+      // Where the header shows only the icon and the count, a pointer can still read what they mean.
+      const link = node.closest?.(".tracked-link");
+      if (link) {
+        if (label) link.setAttribute("title", label);
+        else link.removeAttribute("title");
+      }
     });
     doc.querySelectorAll("[data-tracking-href]").forEach((link) => {
       if (!link.hasAttribute("data-plain-href")) link.setAttribute("data-plain-href", link.getAttribute("href"));
@@ -121,6 +128,20 @@
       const next = merged && modeNext;
       link.setAttribute("href", login || next ? withLogin(href, login, next) : href);
     });
+  }
+
+  // One soft star line per browser, ever, shared by every page that has one: the /issues/ note after a
+  // save or hide, the merge card's "Your card is ready", and the tracker's first merge. The key is set
+  // the moment a line appears, not on dismiss, so it never comes back. No storage means no line.
+  const STAR_NUDGE_KEY = "radar-star-nudge";
+  function claimStarNudge(store) {
+    try {
+      if (!store || store.getItem(STAR_NUDGE_KEY)) return false;
+      store.setItem(STAR_NUDGE_KEY, "shown");
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function setupTheme(doc) {
@@ -171,7 +192,7 @@
       }
     });
     header.querySelectorAll(".site-nav a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
-    const wide = window.matchMedia?.("(min-width: 61.3125rem)");
+    const wide = window.matchMedia?.("(min-width: 75.0625rem)");
     wide?.addEventListener?.("change", (event) => { if (event.matches) setOpen(false); });
     return { setOpen };
   }
@@ -407,7 +428,7 @@
     });
   }
 
-  const api = { TRACKER_KEY, STATUSES, tracked, nextStepKey, storedLogin, withLogin, setFlags, fillTracking, fillLogin, setupMenu, fixFragmentLinks, todayIso, daysUntil, relativeDays, fillDates, pickDeadline, setupAnnounce, run };
+  const api = { TRACKER_KEY, STATUSES, STAR_NUDGE_KEY, claimStarNudge, tracked, nextStepKey, storedLogin, withLogin, setFlags, fillTracking, fillLogin, setupMenu, fixFragmentLinks, todayIso, daysUntil, relativeDays, fillDates, pickDeadline, setupAnnounce, run };
   if (typeof window !== "undefined") window.RadarChrome = api;
   if (typeof document !== "undefined" && !(typeof window !== "undefined" && window.__radarChromeNoRun)) run(document);
 })();

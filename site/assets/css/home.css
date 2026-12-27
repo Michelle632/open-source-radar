@@ -32,6 +32,7 @@
 .crowd-cap b { color: var(--ink); font-weight: 600; }
 .crowd-src { margin-top: var(--space-1) !important; }
 .crowd-cap .arrow-link { margin-top: var(--space-3); }
+.crowd-code { margin-top: var(--space-2) !important; font-size: var(--step--1); color: var(--ink-3); }
 /* The one authored entrance: the crowd rises row by row, only when motion is welcome. */
 @media (prefers-reduced-motion: no-preference) {
   .crowd-grid li { animation: crowd-in 520ms var(--ease) both; animation-delay: calc(var(--row, 0) * 50ms); }

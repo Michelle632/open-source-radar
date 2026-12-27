@@ -1363,6 +1363,9 @@ h2:hover > a.anchor, h2 > a.anchor:focus-visible { opacity: 1; }
 .mc-tracked[hidden], .mc-result[hidden] { display: none; }
 .mc-status { min-height: 1.6em; max-width: 40rem; margin: var(--space-4) 0 0; color: var(--ink-2); }
 .mc-status.is-error { color: var(--danger); }
+/* The one-time star line (merge card, tracker): one quiet sentence, never a banner. */
+.mc-star, .my-prs-star { max-width: 40rem; margin: var(--space-2) 0 0; font-size: var(--step--1); color: var(--ink-2); }
+.mc-star[hidden] { display: none; }
 .mc-result { display: grid; gap: var(--space-6); max-width: 46rem; margin-top: var(--space-4); }
 .mc-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--space-8); align-items: start; }
 .mc-side > .mc-wording:first-child { grid-column: 1; grid-row: 1 / span 2; }
@@ -2023,7 +2026,7 @@ main li code {
 @supports (backdrop-filter: blur(8px)) {
   .site-header { backdrop-filter: saturate(1.3) blur(10px); -webkit-backdrop-filter: saturate(1.3) blur(10px); }
 }
-.header-inner { display: flex; align-items: center; gap: var(--space-6); min-height: 4rem; }
+.header-inner { display: flex; align-items: center; gap: var(--space-6); min-height: 4rem; padding-block: var(--space-1); }
 .brand {
   display: inline-flex;
   align-items: center;
@@ -2040,8 +2043,11 @@ main li code {
 .brand-mark { width: 1.625rem; height: 1.625rem; }
 .brand-mark circle { fill: none; stroke: var(--accent); stroke-width: 6; }
 .brand-mark .dot { fill: var(--amber); stroke: none; }
-.site-nav { min-width: 0; }
-.nav-list { display: flex; align-items: center; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
+/* Wide screens: the nav fills the row and the theme button closes it, just left of the tools. */
+.site-nav { display: flex; align-items: center; flex: 1; gap: var(--space-2); min-width: 0; }
+.nav-theme { margin-left: auto; }
+/* In locales with long labels the links wrap to a second line instead of running under the tools. */
+.nav-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.125rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .nav-list a {
   display: inline-flex;
   align-items: center;
@@ -2059,12 +2065,15 @@ main li code {
 .nav-tools { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .repo-stars { font-family: var(--font-code); font-size: 0.75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .repo-stars:empty { display: none; }
+/* Star: a GitHub-style button with the glyph, the word and the live count. The word stays at every
+   width; below 40rem only the count goes. */
 .star-cta { min-width: 2.25rem; }
-/* The GitHub mark never shrinks away; on phones the button is the mark alone, the count shows on wider screens. */
-.star-cta svg { flex: none; }
+.star-cta .star-glyph { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.star-label { font-size: 0.875rem; }
+.star-cta .repo-stars:not(:empty) { padding-left: 0.5em; border-left: 1px solid var(--line); }
 @media (max-width: 40rem) { .star-cta .repo-stars { display: none; } }
-.gh-icon { fill: currentColor; stroke: none; }
 .theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme-label { display: none; }
 /* Sun in light mode, moon in dark mode, right before any script runs. */
 .theme-toggle .icon-moon { display: none; }
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
@@ -2077,7 +2086,7 @@ main li code {
 .tracked-link { display: none; align-items: center; gap: 0.375rem; min-height: 2.25rem; padding: 0 0.625rem; border-radius: var(--radius); color: var(--ink-2); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
 html[data-tracking] .tracked-link { display: inline-flex; }
 .tracked-link:hover { color: var(--ink); background: var(--raised); }
-.track-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.track-icon { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .nav-count { display: inline-block; min-width: 1ch; font-family: var(--font-code); font-size: 0.8125rem; color: var(--accent-ink); }
 .menu-toggle { display: none; }
 .menu-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
@@ -2086,13 +2095,19 @@ html[data-tracking] .tracked-link { display: inline-flex; }
 .untranslated { margin: 0 auto; padding-block: var(--space-2); color: var(--ink-2); font-size: var(--step--1); border-top: 1px solid var(--line); }
 .untranslated[hidden] { display: none; }
 
-/* Below 980px the eight links fold behind the menu button (site.js opens it in place; without
-   JavaScript it jumps to the footer site map). */
-@media (max-width: 61.25rem) {
+/* Below 1200px the eight links fold behind the menu button (site.js opens it in place; without
+   JavaScript it jumps to the footer site map). Narrower than that, the links, the theme button, Star and
+   the tracked count can't share one row without running into each other. */
+@media (max-width: 75rem) {
   .header-inner { min-height: 3.5rem; gap: var(--space-3); }
   .menu-toggle { display: inline-flex; }
   .site-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: var(--space-2) var(--gutter) var(--space-4); background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-2); }
   .menu-open .site-nav { display: block; }
+  /* The theme button is the sheet's last row, a full-width row like the links above it. */
+  .nav-theme { border-top: 1px solid var(--line); }
+  .nav-theme .theme-toggle { width: 100%; height: auto; min-height: 3rem; justify-content: flex-start; gap: var(--space-3); padding: 0 var(--space-2); border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: 1rem; }
+  .nav-theme .theme-toggle:hover .theme-label { text-decoration: underline; }
+  .theme-label { display: inline; }
   .nav-list { flex-direction: column; align-items: stretch; gap: 0; }
   .nav-list li + li { border-top: 1px solid var(--line); }
   .nav-list a { display: flex; min-height: 3rem; padding: 0 var(--space-2); border-radius: 0; font-size: 1rem; color: var(--ink); }
@@ -2100,7 +2115,22 @@ html[data-tracking] .tracked-link { display: inline-flex; }
   .nav-list a[aria-current] { background: transparent; color: var(--accent-ink); font-weight: 600; }
   .header-inner { position: relative; }
 }
-@media (max-width: 23rem) { .brand span { font-size: 0.9375rem; } .star-cta { display: none; } }
+/* Phones: the tracked link is its icon and count (the label stays for screen readers), and the brand
+   shortens to "Radar" where the row would not fit: below 23rem always, below 27rem while tracking. */
+@media (max-width: 40rem) {
+  .tracked-word { display: none; }
+  .tracked-link { gap: 0.3125rem; padding: 0 0.5rem; }
+  .nav-tools .star-cta { padding-inline: 0.5rem; }
+}
+@media (max-width: 27rem) { html[data-tracking] .brand-long { display: none; } }
+/* With the full nav (the header is never wider than --wrap) the row is tight too, so the tracked link is
+   its icon and count there as well. The word shows on tablets, where the links are folded away. */
+@media (min-width: 75.0625rem) {
+  .tracked-word { display: none; }
+  .header-inner { gap: var(--space-4); }
+  .nav-list a { padding: 0 0.5rem; }
+}
+@media (max-width: 23rem) { .brand-long { display: none; } }
 
 /* "What next": the last thing in <main>, two to four rows picked for the page. */
 .next { margin-block: var(--section) 0; container-type: inline-size; }

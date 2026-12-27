@@ -122,16 +122,9 @@
     try { return window.localStorage; } catch (e) { return null; }
   }
   // One soft star note, only after someone saves or hides something (so they are actually using Radar).
-  // It shows once per device, ever: the key is set the moment it appears, not just on dismiss.
-  const STAR_NUDGE_KEY = "radar-star-nudge";
+  // It shows once per browser, ever, and shares its key with the merge card and the tracker (site.js).
   function claimStarNudge(storage) {
-    try {
-      if (!storage || storage.getItem(STAR_NUDGE_KEY)) return false;
-      storage.setItem(STAR_NUDGE_KEY, "shown");
-      return true;
-    } catch (e) {
-      return false;
-    }
+    return Boolean(window.RadarChrome?.claimStarNudge?.(storage));
   }
   const tracker = window.RadarTracker;
   let hiddenRepos = loadHidden(siteStorage());

@@ -144,6 +144,29 @@
   };
   const session = (() => { try { return window.sessionStorage; } catch (e) { return null; } })();
 
+  // Under "Your card is ready", once per browser: a star line (key shared with /issues/ and the tracker
+  // through site.js). Only for a card the visitor just made, not for someone opening a shared card link.
+  // A new lookup hides it; the same page shows it again on the next card until it is dismissed.
+  const star = document.getElementById("mc-star");
+  let starClaimed = false;
+  let starDismissed = false;
+  function offerStar() {
+    if (!star || starDismissed) return;
+    if (!starClaimed) {
+      let local = null;
+      try { local = window.localStorage; } catch (e) { local = null; }
+      starClaimed = Boolean(window.RadarChrome?.claimStarNudge?.(local));
+    }
+    if (!starClaimed) return;
+    // The card around it stays English; the line follows the page's language.
+    star.lang = document.documentElement.lang || "en";
+    star.hidden = false;
+  }
+  document.getElementById("mc-star-dismiss")?.addEventListener("click", () => {
+    starDismissed = true;
+    star.hidden = true;
+  });
+
   async function getJson(url) {
     let response;
     try {
@@ -414,6 +437,7 @@
   async function make(pr, { quiet = false } = {}) {
     current = pr;
     result.hidden = true;
+    if (star) star.hidden = true;
     say("Asking GitHub about this pull request…");
     let info;
     try {
@@ -442,6 +466,7 @@
     linkText.textContent = link;
     download.download = fileName(merged);
     say(`Merged on ${formatDay(info.mergedAt)}. Your card is ready.`);
+    if (!quiet) offerStar();
     if (!quiet) section.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 

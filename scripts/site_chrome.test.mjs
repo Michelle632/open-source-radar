@@ -216,8 +216,8 @@ const CHROME_CSS = CSS.slice(CSS.indexOf("/* ---- Site chrome"), CSS.indexOf("/*
 const media = (css, query) => [...css.matchAll(new RegExp(`@media \\(${query}\\) \\{([\\s\\S]*?)\\n\\}`, "g"))].map((m) => m[1]).join("\n");
 
 test("CSS: a phone gets the Menu bar, big tap targets, and the chrome has no gradients", () => {
-  // Below 980px the eight links fold behind the Menu button.
-  const phone = media(CHROME_CSS, "max-width: 61.25rem");
+  // Below 1200px the eight links fold behind the Menu button.
+  const phone = media(CHROME_CSS, "max-width: 75rem");
   assert.match(phone, /\.site-nav \{ display: none;/);
   assert.match(phone, /\.menu-toggle \{ display: inline-flex; \}/);
   assert.match(phone, /\.nav-list a \{[^}]*min-height: 3rem;/);
@@ -304,6 +304,72 @@ test("the tracked count and the next step fill from radar-tracked-issues", () =>
   assert.equal(label.textContent, "Tracked issues: 3");
   assert.equal(step.textContent, "Next: answer review comments");
   assert.equal(link.getAttribute("href"), "../first-pr/#my-prs");
+});
+
+test("the icon-only tracked link still names itself for a pointer, and drops the name when nothing is tracked", () => {
+  const link = new El({ class: "tracked-link" });
+  const label = new El();
+  label.closest = (sel) => (sel === ".tracked-link" ? link : null);
+  const store = { "radar-tracked-issues": JSON.stringify({ a: { status: "pr" }, b: { status: "claimed" } }) };
+  const { api, doc, storage } = loadSite({ store, elements: { "[data-tracked-label]": [label] } });
+  api.fillTracking(doc, storage);
+  assert.equal(label.textContent, "Tracked issues: 2");
+  assert.equal(link.getAttribute("title"), "Tracked issues: 2");
+  store["radar-tracked-issues"] = "{}";
+  api.fillTracking(doc, storage);
+  assert.equal(link.getAttribute("title"), null);
+});
+
+test("Star is a real button on every page: glyph, a visible word and the count slot", () => {
+  for (const { rel, html } of PAGES) {
+    const header = region(html, "header");
+    const star = header.match(/<a href="https:\/\/github\.com\/TanbirRamim\/open-source-radar" class="icon-button repo-link star-cta"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+    assert.ok(star, `${rel} has the Star button`);
+    assert.match(star, /^<svg class="star-glyph"[^>]*aria-hidden="true"/, `${rel} starts with the star glyph`);
+    assert.match(star, /<span class="star-label" data-i18n="nav\.star">Star<\/span>/, `${rel} shows the word Star`);
+    assert.doesNotMatch(star, /visually-hidden/, `${rel} Star label is not visually hidden`);
+    assert.doesNotMatch(star, /gh-icon/, `${rel} no bare GitHub mark`);
+    assert.match(star, /<span class="repo-stars" id="repo-stars">[^<]*<\/span>$/, `${rel} count slot last`);
+  }
+  // Below 40rem only the count goes; nothing hides the button itself at any width.
+  assert.match(media(CHROME_CSS, "max-width: 40rem"), /\.star-cta \.repo-stars \{ display: none; \}/);
+  assert.doesNotMatch(CHROME_CSS, /\.star-cta \{[^}]*display: none/);
+  assert.doesNotMatch(CHROME_CSS, /\.star-label \{[^}]*display: none/);
+});
+
+test("the theme button sits in the Menu sheet, not in the phone bar, and is still the one .theme-toggle", () => {
+  for (const { rel, html } of PAGES) {
+    const header = region(html, "header");
+    assert.equal((header.match(/class="icon-button theme-toggle"/g) || []).length, 1, `${rel} one theme button`);
+    const nav = header.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    assert.match(nav, /<div class="nav-theme">\s*<button class="icon-button theme-toggle" type="button"/, `${rel} theme button in the sheet`);
+    assert.match(nav, /<span class="theme-label" data-i18n="theme">Switch color theme<\/span><\/button>/, `${rel} labelled row`);
+    const tools = header.match(/<div class="nav-tools" id="nav-tools">[\s\S]*?\n\s*<\/div>/)?.[0] ?? "";
+    assert.doesNotMatch(tools, /theme-toggle/, `${rel} no theme button in the bar`);
+  }
+  const phone = media(CHROME_CSS, "max-width: 75rem");
+  assert.match(phone, /\.nav-theme \.theme-toggle \{[^}]*width: 100%;[^}]*min-height: 3rem;/);
+  assert.match(phone, /\.theme-label \{ display: inline; \}/);
+  assert.match(CHROME_CSS, /\.theme-label \{ display: none; \}/, "icon only on wide screens");
+});
+
+test("the tracked link is an icon that can't collapse, a count, and a label for screen readers", () => {
+  for (const { rel, html } of PAGES) {
+    const header = region(html, "header");
+    const link = header.match(/<a class="tracked-link"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+    if (!link) continue;
+    assert.match(link, /^<svg class="track-icon"[^>]*aria-hidden="true"/, rel);
+    assert.match(link, /<span aria-hidden="true"><span class="tracked-word" data-i18n="nav\.tracked">Tracked<\/span> <span class="nav-count" data-tracked-count><\/span><\/span>/, rel);
+    assert.match(link, /<span class="visually-hidden" data-tracked-label><\/span>$/, rel);
+  }
+  assert.match(CHROME_CSS, /\.track-icon \{ flex: none; width: 1rem; height: 1rem;/);
+  assert.match(media(CHROME_CSS, "max-width: 40rem"), /\.tracked-word \{ display: none; \}/);
+  // The brand shortens to "Radar" where the phone row would not fit; the link keeps the full name.
+  assert.match(CHROME_CSS, /@media \(max-width: 23rem\) \{ \.brand-long \{ display: none; \} \}/);
+  assert.match(CHROME_CSS, /@media \(max-width: 27rem\) \{ html\[data-tracking\] \.brand-long \{ display: none; \} \}/);
+  for (const { rel, html } of PAGES) {
+    assert.match(region(html, "header"), /<a class="brand" [^>]*aria-label="Open Source Radar home"[^>]*>[\s\S]*?<span><span class="brand-long">Open Source <\/span>Radar<\/span><\/a>/, rel);
+  }
 });
 
 test("the step line maps claimed, forked and pr", () => {

@@ -26,9 +26,11 @@ test("the header star link is labelled and has no third-party script", () => {
   assert.match(app, /showRepoStars\(data\.radar_stars\)/);
 });
 
-test("first-pr ends with the soft star line, linked to the repo", () => {
+test("first-pr keeps its star line in the merge card, not under Stuck?", () => {
   const stuck = firstPr.match(/<section class="first-pr-stuck">[\s\S]*?<\/section>/)[0];
-  assert.match(stuck, /data-i18n-html="starNudge.firstPr">Got your first PR merged\? A <a\s+href="https:\/\/github.com\/TanbirRamim\/open-source-radar">star<\/a> helps the next beginner find Radar\.<\/p>\s*<\/section>$/);
+  assert.doesNotMatch(stuck, /starNudge|first-pr-star|\bstar\b/);
+  const card = firstPr.match(/<section class="merge-card"[\s\S]*?<\/section>/)[0];
+  assert.match(card, /<p class="star-nudge mc-star" id="mc-star" hidden><span data-i18n-html="starNudge.merged">/);
 });
 
 test("every locale has the star strings, each with the repo link", () => {
@@ -36,6 +38,8 @@ test("every locale has the star strings, each with the repo link", () => {
   assert.equal(Object.keys(messages).length, 17);
   for (const [locale, strings] of Object.entries(messages)) {
     assert.ok(strings["nav.starLabel"]?.includes("Open Source Radar"), `${locale} nav.starLabel`);
-    assert.match(strings["starNudge.firstPr"] ?? "", /<a href="https:\/\/github.com\/TanbirRamim\/open-source-radar">[^<]+<\/a>/, `${locale} firstPr.star`);
+    assert.match(strings["starNudge.merged"] ?? "", /<a href="https:\/\/github.com\/TanbirRamim\/open-source-radar">[^<]+<\/a>/, `${locale} starNudge.merged`);
+    assert.ok(strings["starNudge.never"], `${locale} starNudge.never`);
+    assert.equal(strings["starNudge.firstPr"], undefined, `${locale} drops the old Stuck? line`);
   }
 });

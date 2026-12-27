@@ -271,6 +271,7 @@ def join_section(community: dict[str, Any]) -> list[str]:
         "request.</span></h2>",
         "      </div>",
         '      <div class="cm-join">',
+        "        <div>",
         '        <ol class="cm-steps" role="list">',
         '          <li><h3 class="h4" data-i18n="community.step1Title">Pick an issue and comment /claim</h3>'
         '<p data-i18n="community.step1Body">A bot assigns it to you right away, so there is nothing to wait '
@@ -281,6 +282,11 @@ def join_section(community: dict[str, Any]) -> list[str]:
         f'          <li><h3 class="h4" data-i18n="community.step3Title">Open a pull request</h3><p '
         f'data-i18n="{step3_key}"{_values(share=round(share * 100) if share else "")}>{esc(step3)}</p></li>',
         "        </ol>",
+        # One plain star line under the steps. Never a condition: claims, reviews and merges don't look at it.
+        '          <p class="cm-star" data-i18n-html="community.star">If Radar helped you, a '
+        f'<a href="{common.REPO_URL}">star on GitHub</a> helps the next beginner find it. Starring is never needed '
+        "for a claim, review or merge.</p>",
+        "        </div>",
         '        <div class="cm-issue-block">',
         '          <div class="list-title">',
         f'            <h3 class="h4" id="cm-issues-title" data-i18n="{label_key}"'

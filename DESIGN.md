@@ -147,9 +147,13 @@ All in `site/assets/style.css` unless noted.
   - Announcement bar: the next real, confirmed deadline from `data/deadlines.json`, picked in the browser
     by `site.js pickDeadline` (closing dates first, expected dates never). Hidden when there is none.
   - Header: brand, the eight section links (Find issues, Learn, Events, Programs, Resources, Stories,
-    Community, For maintainers), then tools (tracked count, language, theme, star). The current section
-    gets `aria-current="page"` on its own page and `aria-current="true"` on pages inside it. Below 61.25rem
-    the links fold into a Menu panel (`aria-expanded`, Escape closes and returns focus).
+    Community, For maintainers), the theme button, then tools (tracked count, Star). The current section
+    gets `aria-current="page"` on its own page and `aria-current="true"` on pages inside it. Below 75rem
+    the links and the theme button fold into a Menu panel (`aria-expanded`, Escape closes and returns
+    focus). Star is a real button at every width: star glyph, the word "Star" and the live count (the count
+    drops below 40rem). On phones and with the full nav, the tracked link is its icon and count; the brand
+    shortens to "Radar" where the phone row would not fit. In locales with long labels the links wrap to a
+    second line rather than run under the tools.
   - What next: the last block in `<main>` on every page except home, 2 to 4 rows that change with what
     the reader has done (tracking, merged, history).
   - Footer: an about line, a four-group site map and the meta line, plus the language picker.

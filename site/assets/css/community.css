@@ -110,3 +110,5 @@
   /* The week's list keeps its first eight on a phone; the link above it has the rest. */
   .cm-pr:nth-child(n + 9) { display: none; }
 }
+/* One plain star line under the steps. */
+.cm-star { margin: 0 0 0 var(--space-12); max-width: 30rem; color: var(--ink-2); font-size: var(--step--1); line-height: 1.55; }

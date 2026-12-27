@@ -171,6 +171,7 @@ test("first PR page offers user-initiated share links", () => {
 // A small DOM stand-in that runs the real first-pr.js and tracker.js, with storage and fetch faked.
 
 const trackerScript = readFileSync(new URL("../site/assets/tracker.js", import.meta.url), "utf8");
+const siteScript = readFileSync(new URL("../site/assets/site.js", import.meta.url), "utf8");
 
 class FakeNode {
   constructor(tag) {
@@ -237,7 +238,7 @@ function panelStorage(initial = {}) {
   };
 }
 
-async function bootPanel({ storage = panelStorage(), routes = {}, blockStorage = false } = {}) {
+async function bootPanel({ storage = panelStorage(), routes = {}, blockStorage = false, chrome = false } = {}) {
   const panel = new FakeNode("section");
   panel.hidden = true;
   const calls = [];
@@ -277,6 +278,11 @@ async function bootPanel({ storage = panelStorage(), routes = {}, blockStorage =
     setTimeout: () => 0, setInterval: () => 0,
   };
   vm.runInNewContext(i18n, context);
+  // site.js holds the shared once-only star helper; it loads first on the real page.
+  if (chrome) {
+    window.__radarChromeNoRun = true;
+    vm.runInNewContext(siteScript, { ...context, URLSearchParams });
+  }
   vm.runInNewContext(trackerScript, context);
   vm.runInNewContext(script, context);
   for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setImmediate(resolve));
@@ -600,4 +606,59 @@ test("an issue GitHub keeps failing on says Radar will try again", async () => {
   const page = await bootPanel({ storage });
   assert.equal(page.calls.length, 0, "it waits before asking again");
   assert.equal(page.panel.find("my-prs-note").textContent, "GitHub didn't answer for this issue. Radar tries again later.");
+});
+
+// ---- The one-time star line when a tracked issue first merges ----------------------------------
+
+const mergedTimeline = [{
+  event: "cross-referenced",
+  created_at: "2026-12-14T15:27:24Z",
+  source: { type: "issue", issue: { html_url: AIRFLOW_PR, state: "closed", user: { login: "radar-demo-ana" }, created_at: "2026-12-14T15:27:24Z", closed_at: "2026-12-17T16:13:04Z", pull_request: { html_url: AIRFLOW_PR, merged_at: "2026-12-17T16:13:04Z" } } },
+}];
+const TIMELINE = "https://api.github.com/repos/apache/airflow/issues/70031/timeline?per_page=100";
+const aboutToMerge = (extra = {}) => panelStorage({
+  "radar-tracked-issues": tracked({ status: "pr" }),
+  "radar-tracker-checks": JSON.stringify({ [AIRFLOW_ISSUE]: { at: Date.now() - 40 * 60 * 1000, prs: [], people: [] } }),
+  "radar-github-user": "radar-demo-ana",
+  ...extra,
+});
+
+test("the first time a tracked issue turns merged, Your PRs shows one star line, and never again", async () => {
+  const storage = aboutToMerge();
+  const page = await bootPanel({ storage, chrome: true, routes: { [TIMELINE]: mergedTimeline } });
+  assert.equal(JSON.parse(storage.map.get("radar-tracked-issues"))[AIRFLOW_ISSUE].status, "merged");
+  const star = page.panel.find("my-prs-star");
+  assert.ok(star, "star line");
+  assert.match(star.all[0].html, /<a href="https:\/\/github.com\/TanbirRamim\/open-source-radar">star<\/a>/);
+  assert.match(star.textContent, /Starring is never needed for a claim, review or merge\./);
+  assert.equal(storage.map.get("radar-star-nudge"), "shown", "claimed the moment it shows");
+  // It stays through redraws until dismissed, then focus goes to the heading.
+  page.fireDocument("visibilitychange");
+  assert.ok(page.panel.find("my-prs-star"));
+  page.panel.querySelector('[data-focus="star-dismiss"]').fire("click");
+  assert.equal(page.panel.find("my-prs-star"), undefined);
+  assert.equal(page.document.activeElement.dataset.focus, "heading");
+  // A reload (already merged, key set) shows nothing.
+  const again = await bootPanel({ storage, chrome: true });
+  assert.equal(again.panel.find("my-prs-star"), undefined);
+});
+
+test("no tracker star line once any page has shown one, or for an issue that was merged already", async () => {
+  const seen = aboutToMerge({ "radar-star-nudge": "shown" });
+  const page = await bootPanel({ storage: seen, chrome: true, routes: { [TIMELINE]: mergedTimeline } });
+  assert.equal(JSON.parse(seen.map.get("radar-tracked-issues"))[AIRFLOW_ISSUE].status, "merged");
+  assert.equal(page.panel.find("my-prs-star"), undefined);
+
+  const before = panelStorage({ "radar-tracked-issues": tracked({ status: "merged" }), "radar-tracker-checks": mergedCheck() });
+  assert.equal((await bootPanel({ storage: before, chrome: true })).panel.find("my-prs-star"), undefined);
+  assert.equal(before.map.get("radar-star-nudge"), undefined, "nothing claimed");
+});
+
+test("a merge marked in another tab shows the star line here too", async () => {
+  const storage = panelStorage({ "radar-tracked-issues": tracked({ status: "pr" }), "radar-tracker-checks": JSON.stringify({ [AIRFLOW_ISSUE]: { at: Date.now(), prs: [], people: [] } }) });
+  const page = await bootPanel({ storage, chrome: true });
+  assert.equal(page.panel.find("my-prs-star"), undefined);
+  storage.map.set("radar-tracked-issues", tracked({ status: "merged" }));
+  page.fireWindow("storage", { key: "radar-tracked-issues" });
+  assert.ok(page.panel.find("my-prs-star"));
 });

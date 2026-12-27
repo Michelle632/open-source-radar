@@ -32,6 +32,7 @@
     "community.step3Title": "Open a pull request",
     "community.step3Body": "Reviews are friendly, and {share}% of the outside pull requests we merged went in within a day.",
     "community.step3BodyPlain": "Reviews are friendly, and you can ask questions on the way.",
+    "community.star": "If Radar helped you, a <a href=\"https://github.com/TanbirRamim/open-source-radar\">star on GitHub</a> helps the next beginner find it. Starring is never needed for a claim, review or merge.",
     "community.issuesTitle": "Good first issues in Radar, {n} free",
     "community.issuesTitlePlain": "Good first issues in Radar",
     "community.issuesAll": "All on GitHub",
@@ -51,65 +52,81 @@
   bn: {
     "community.title": "কমিউনিটি",
     "community.lede": "যাঁরা Radar ব্যবহার করেন, তাঁরাই এটি খোলাখুলি তৈরি করেন। এঁরাই তাঁরা, আর এভাবে যোগ দিন।",
+    "community.star": "Radar আপনাকে সাহায্য করে থাকলে, <a href=\"https://github.com/TanbirRamim/open-source-radar\">GitHub-এ একটি স্টার</a> পরের নতুনদের এটি খুঁজে পেতে সাহায্য করে। Claim, review বা merge-এর জন্য স্টার দেওয়া কখনোই দরকার নেই।",
   },
   de: {
     "community.title": "Community",
     "community.lede": "Radar wird offen gebaut, von den Menschen, die es benutzen. Das sind sie, und so kommst du dazu.",
+    "community.star": "Wenn Radar dir geholfen hat, hilft ein <a href=\"https://github.com/TanbirRamim/open-source-radar\">Stern auf GitHub</a> der nächsten Einsteigerin, es zu finden. Für eine Zuweisung, ein Review oder einen Merge brauchst du nie einen Stern.",
   },
   es: {
     "community.title": "Comunidad",
     "community.lede": "Radar se construye en abierto, por las personas que lo usan. Así son y así puedes unirte.",
+    "community.star": "Si Radar te ayudó, una <a href=\"https://github.com/TanbirRamim/open-source-radar\">estrella en GitHub</a> ayuda a que el próximo principiante lo encuentre. Nunca hace falta dar una estrella para reservar una issue, recibir una revisión o un merge.",
   },
   fr: {
     "community.title": "Communauté",
     "community.lede": "Radar est construit au grand jour par les personnes qui l'utilisent. Les voici, et voici comment les rejoindre.",
+    "community.star": "Si Radar t'a aidé, une <a href=\"https://github.com/TanbirRamim/open-source-radar\">étoile sur GitHub</a> aide le prochain débutant à le trouver. Une étoile n'est jamais nécessaire pour réserver une issue, obtenir une revue ou une fusion.",
   },
   hi: {
     "community.title": "कम्युनिटी",
     "community.lede": "Radar खुले में उन्हीं लोगों द्वारा बनता है जो इसे इस्तेमाल करते हैं। ये वे हैं, और ऐसे उनसे जुड़ें।",
+    "community.star": "अगर Radar से आपको मदद मिली, तो <a href=\"https://github.com/TanbirRamim/open-source-radar\">GitHub पर एक स्टार</a> अगले नए व्यक्ति को इसे खोजने में मदद करता है। Claim, review या merge के लिए स्टार देना कभी ज़रूरी नहीं है।",
   },
   id: {
     "community.title": "Komunitas",
     "community.lede": "Radar dibangun secara terbuka oleh orang-orang yang memakainya. Inilah mereka, dan cara bergabung.",
+    "community.star": "Kalau Radar membantumu, sebuah <a href=\"https://github.com/TanbirRamim/open-source-radar\">bintang di GitHub</a> membantu pemula berikutnya menemukannya. Bintang tidak pernah diperlukan untuk klaim, review, atau merge.",
   },
   it: {
     "community.title": "Community",
     "community.lede": "Radar è costruito alla luce del sole da chi lo usa. Ecco chi sono e come unirti a loro.",
+    "community.star": "Se Radar ti è stato utile, una <a href=\"https://github.com/TanbirRamim/open-source-radar\">stella su GitHub</a> aiuta il prossimo principiante a trovarlo. Non serve mai una stella per prendere un'issue, avere una review o un merge.",
   },
   ja: {
     "community.title": "コミュニティ",
     "community.lede": "Radar は使う人たちの手でオープンに作られています。その人たちと、参加する方法を紹介します。",
+    "community.star": "Radar が役に立ったなら、<a href=\"https://github.com/TanbirRamim/open-source-radar\">GitHub のスター</a>があると次の初心者が見つけやすくなります。 issue の claim、レビュー、マージにスターは一切必要ありません。",
   },
   ko: {
     "community.title": "커뮤니티",
     "community.lede": "Radar는 쓰는 사람들이 공개적으로 만듭니다. 그 사람들과 함께하는 방법을 소개합니다.",
+    "community.star": "Radar가 도움이 됐다면 <a href=\"https://github.com/TanbirRamim/open-source-radar\">GitHub 스타</a> 하나가 다음 입문자가 Radar를 찾는 데 도움이 됩니다. 이슈 claim, 리뷰, 머지에 스타는 전혀 필요하지 않습니다.",
   },
   pl: {
     "community.title": "Społeczność",
     "community.lede": "Radar powstaje otwarcie, tworzą go ludzie, którzy z niego korzystają. Oto oni i oto jak dołączyć.",
+    "community.star": "Jeśli Radar Ci pomógł, <a href=\"https://github.com/TanbirRamim/open-source-radar\">gwiazdka na GitHubie</a> pomaga kolejnym początkującym go znaleźć. Gwiazdka nigdy nie jest potrzebna do przypisania issue, review ani merge'a.",
   },
   pt: {
     "community.title": "Comunidade",
     "community.lede": "O Radar é feito em aberto pelas pessoas que o usam. Estas são elas, e assim você entra.",
+    "community.star": "Se o Radar ajudou você, uma <a href=\"https://github.com/TanbirRamim/open-source-radar\">estrela no GitHub</a> ajuda o próximo iniciante a encontrá-lo. Dar estrela nunca é necessário para pegar uma issue, ter revisão ou merge.",
   },
   th: {
     "community.title": "ชุมชน",
     "community.lede": "Radar สร้างอย่างเปิดเผยโดยคนที่ใช้งานมัน นี่คือพวกเขา และวิธีเข้าร่วม",
+    "community.star": "ถ้า Radar ช่วยคุณได้ <a href=\"https://github.com/TanbirRamim/open-source-radar\">ดาวบน GitHub</a> ช่วยให้มือใหม่คนต่อไปเจอ Radar ไม่จำเป็นต้องกดดาวเพื่อจอง issue รับการรีวิว หรือให้ merge เลย",
   },
   tr: {
     "community.title": "Topluluk",
     "community.lede": "Radar, onu kullanan insanlar tarafından açıkça geliştiriliyor. İşte onlar ve onlara nasıl katılırsın.",
+    "community.star": "Radar işine yaradıysa, <a href=\"https://github.com/TanbirRamim/open-source-radar\">GitHub'da bir yıldız</a> bir sonraki yeni başlayanın onu bulmasına yardım eder. Bir issue almak, inceleme ya da birleştirme için yıldız vermen asla gerekmez.",
   },
   uk: {
     "community.title": "Спільнота",
     "community.lede": "Radar створюють відкрито люди, які ним користуються. Ось вони, і ось як до них приєднатися.",
+    "community.star": "Якщо Radar тобі допоміг, <a href=\"https://github.com/TanbirRamim/open-source-radar\">зірка на GitHub</a> допоможе наступному новачкові його знайти. Зірка ніколи не потрібна, щоб узяти issue, отримати рев'ю чи злиття.",
   },
   vi: {
     "community.title": "Cộng đồng",
     "community.lede": "Radar được xây dựng công khai bởi chính những người dùng nó. Đây là họ, và cách tham gia cùng họ.",
+    "community.star": "Nếu Radar giúp được bạn, một <a href=\"https://github.com/TanbirRamim/open-source-radar\">ngôi sao trên GitHub</a> giúp người mới tiếp theo tìm thấy nó. Bạn không bao giờ cần gắn sao để nhận issue, được review hay được merge.",
   },
   zh: {
     "community.title": "社区",
     "community.lede": "Radar 由使用它的人公开构建。这就是他们，以及如何加入他们。",
+    "community.star": "如果 Radar 帮到了你，在 <a href=\"https://github.com/TanbirRamim/open-source-radar\">GitHub 上点个星</a>，能帮下一位新手找到它。 认领 issue、获得审查或合并，都从不需要点星。",
   },
 });
