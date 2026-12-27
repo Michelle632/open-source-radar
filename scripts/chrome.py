@@ -917,7 +917,7 @@ def header_html(up: str, page: str | None, section: str | None, site: Site) -> l
         '     <ul class="nav-list" role="list">',
         *nav,
         "     </ul>",
-        # One theme button. On wide screens it sits with the tools at the right; below 61.25rem it is the
+        # One theme button. On wide screens it closes the nav, just left of the tools; below 75rem it is the
         # last row of the Menu sheet, so the phone bar keeps room for Star and the tracked count.
         '     <div class="nav-theme">',
         '      <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" '
