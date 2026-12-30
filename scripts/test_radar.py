@@ -6955,6 +6955,36 @@ class StatsSnapshotTests(unittest.TestCase):
         )
         self.assertEqual(snapshot["maintainer_replied_share"], 0.333)
 
+    def test_monthly_snapshot_pages_group_thousands(self):
+        def snapshot(month: str, issues: int, projects: int) -> dict:
+            return {
+                "generated_at": f"{month}-01T08:32:00Z",
+                "beginner_issues": issues,
+                "languages": 30,
+                "projects": projects,
+                "median_age_days": 1394,
+                "opened_last_30_days": 1200,
+                "maintainer_replied_share": 0.32,
+                "by_language": [{"language": "Java", "issues": 1093, "median_age_days": 1394}],
+                "welcoming_projects": [
+                    {"repo": "a/b", "merge_rate": 0.5, "external_prs": 1500, "free_beginner_issues": 1001}
+                ],
+            }
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(radar, "ROOT", Path(tmp)):
+            archive = Path(tmp) / radar.STATS_ARCHIVE_DIR
+            archive.mkdir(parents=True)
+            (archive / "2026-11.json").write_text(json.dumps(snapshot("2026-11", 2276, 532)), encoding="utf-8")
+            (archive / "2026-12.json").write_text(json.dumps(snapshot("2026-12", 1184, 513)), encoding="utf-8")
+            radar.render_stats_archive()
+            page = (Path(tmp) / "site" / "stats" / "2026-12" / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn("1,184 free beginner issues (-1,092 since November 2026)", page)
+        self.assertIn("Half were older than 1,394 days (+0 since November 2026). 1,200 were opened", page)
+        # Table cells keep plain digits: tabular figures make a comma as wide as a digit.
+        self.assertIn("<td>Java</td><td>1093</td><td>1394 days</td>", page)
+        self.assertIn('content="1,184 free beginner issues in 30 languages', page)
+
     def test_returning_contributor_rows_saved_and_rendered_from_monthly_snapshot(self):
         ext = {
             "created_in_window": 10,

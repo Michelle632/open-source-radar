@@ -379,6 +379,47 @@
     });
   }
 
+  // Wide tables sit in a .table-scroll box that scrolls sideways on phones. Keyboard users can only
+  // scroll it once it can take focus, so a box that overflows gets tabindex, a region role and the
+  // nearest heading as its name; one that fits stays out of the tab order.
+  function setupScrollRegions(doc, win = window) {
+    const boxes = [...doc.querySelectorAll(".table-scroll")];
+    if (!boxes.length) return;
+    const nameOf = (box) => {
+      const caption = box.querySelector("caption")?.textContent?.trim();
+      if (caption) return caption;
+      for (let node = box; node; node = node.parentElement) {
+        for (let prev = node.previousElementSibling; prev; prev = prev.previousElementSibling) {
+          if (/^H[2-4]$/.test(prev.tagName)) return prev.textContent.trim();
+        }
+        if (node.tagName === "SECTION" || node.tagName === "MAIN") break;
+      }
+      return "";
+    };
+    const update = () => {
+      for (const box of boxes) {
+        if (box.scrollWidth > box.clientWidth + 1) {
+          box.setAttribute("tabindex", "0");
+          box.setAttribute("role", "region");
+          const name = nameOf(box);
+          if (name && !box.hasAttribute("aria-labelledby")) box.setAttribute("aria-label", name);
+        } else if (box.getAttribute("tabindex") === "0") {
+          box.removeAttribute("tabindex");
+          box.removeAttribute("role");
+          box.removeAttribute("aria-label");
+        }
+      }
+    };
+    update();
+    // A table inside a closed <details> has no width until it opens.
+    doc.addEventListener("toggle", update, true);
+    let frame = 0;
+    win.addEventListener?.("resize", () => {
+      win.cancelAnimationFrame?.(frame);
+      frame = win.requestAnimationFrame ? win.requestAnimationFrame(update) : (update(), 0);
+    });
+  }
+
   function fillText(doc, store) {
     try { fillTracking(doc, store); } catch (e) { /* never break the page */ }
     try { fillDates(doc); } catch (e) { /* the rendered dates stay */ }
@@ -386,7 +427,7 @@
 
   function run(doc) {
     const store = storage();
-    for (const step of [fixFragmentLinks, setupTheme, setupMenu, setupBackToTop, setupAnnounce, setupRowMenus, setupCopy]) {
+    for (const step of [fixFragmentLinks, setupTheme, setupMenu, setupBackToTop, setupAnnounce, setupRowMenus, setupCopy, setupScrollRegions]) {
       try { step(doc); } catch (e) { /* one broken part leaves the rest working */ }
     }
     fillText(doc, store);

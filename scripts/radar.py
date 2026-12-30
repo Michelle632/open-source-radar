@@ -4529,15 +4529,15 @@ def render_stats_archive() -> dict[str, str]:
         title = f"State of beginner issues, {label}"
         url = f"{SITE_URL}stats/{month}/"
         summary = (
-            f"{snap['beginner_issues']} free beginner issues in {snap['languages']} languages on "
-            f"{snap['generated_at'][:10]}. Half were older than {snap['median_age_days']} days."
+            f"{snap['beginner_issues']:,} free beginner issues in {snap['languages']} languages on "
+            f"{snap['generated_at'][:10]}. Half were older than {snap['median_age_days']:,} days."
         )
 
         def change(key: str, snap: dict[str, Any] = snap, previous: dict[str, Any] | None = previous) -> str:
             if previous is None or key not in previous:
                 return ""
             diff = snap[key] - previous[key]
-            return f" ({'+' if diff >= 0 else ''}{diff} since {month_label(previous['generated_at'][:7])})"
+            return f" ({diff:+,} since {month_label(previous['generated_at'][:7])})"
 
         def cell(text: Any) -> str:
             return f"<td>{html.escape(str(text))}</td>"
@@ -4602,10 +4602,10 @@ def render_stats_archive() -> dict[str, str]:
             *([f"      {archive_nav}"] if archive_nav else []),
             "    </section>",
             "    <ul>",
-            f"      <li>{snap['beginner_issues']} free beginner issues{change('beginner_issues')}, "
-            f"in {snap['languages']} languages and {snap['projects']} projects{change('projects')}.</li>",
-            f"      <li>Half were older than {snap['median_age_days']} days{change('median_age_days')}. "
-            f"{snap['opened_last_30_days']} were opened in the 30 days before.</li>",
+            f"      <li>{snap['beginner_issues']:,} free beginner issues{change('beginner_issues')}, "
+            f"in {snap['languages']} languages and {snap['projects']:,} projects{change('projects')}.</li>",
+            f"      <li>Half were older than {snap['median_age_days']:,} days{change('median_age_days')}. "
+            f"{snap['opened_last_30_days']:,} were opened in the 30 days before.</li>",
             f"      <li>A maintainer had replied on {round(100 * snap['maintainer_replied_share'])}% of them.</li>",
             "    </ul>",
             "    <h2>Languages</h2>",
