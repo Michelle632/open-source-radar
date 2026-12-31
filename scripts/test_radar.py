@@ -1461,7 +1461,7 @@ class ProjectsPageTests(unittest.TestCase):
         issues = [
             {"repo": "a/one", "level": "beginner"},
             {"repo": "a/one", "level": "help-wanted"},
-            {"repo": "b/two", "level": "beginner"},
+            {"repo": "b/two", "level": "help-wanted"},
         ]
         config = {"languages": {"Rust": "rust", "Go": "go"}}
         with tempfile.TemporaryDirectory() as tmp:
@@ -1474,7 +1474,12 @@ class ProjectsPageTests(unittest.TestCase):
                 radar.ROOT = original
         self.assertIn("## Rust", page)
         self.assertIn("## Go", page)
-        self.assertIn("| [a/one](https://github.com/a/one/issues) | 5k | 3 | 1 | ✍️ CLA | First \\| tool |", page)
+        self.assertIn(
+            "| [a/one](https://github.com/a/one/issues) · [Radar page](https://radar.tanbirramim.com/p/a/one/) "
+            "| 5k | 3 | 1 | ✍️ CLA | First \\| tool |",
+            page,
+        )
+        self.assertIn("| [b/two](https://github.com/b/two/issues) |", page)
         self.assertIn("[open issues](../issues/by-language/rust.md)", page)
 
     def test_projects_page_other_group_and_anchor_slugs(self):

@@ -6623,8 +6623,11 @@ def render_projects(
         ]
         for full_name, repo in entries:
             description = md_escape(shorten(repo.get("description") or "", 120))
+            project = f"[{full_name}]({repo['url']}/issues)"
+            if page_projects.has_page(full_name, beginner_counts):
+                project += f" · [Radar page]({SITE_URL}{page_projects.page_slug(full_name)}/)"
             lines.append(
-                f"| [{full_name}]({repo['url']}/issues) | {format_stars(repo['stars'])} | {repo['open_count']} "
+                f"| {project} | {format_stars(repo['stars'])} | {repo['open_count']} "
                 f"| {beginner_counts.get(full_name, 0)} | {notes_for(repo)} | {description} |"
             )
         lines.append("")
