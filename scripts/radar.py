@@ -6568,6 +6568,8 @@ def render_projects(
     repositories: dict[str, Any], issues: list[dict[str, Any]], config: dict[str, Any], generated_at: str
 ) -> None:
     """Write projects/README.md: every tracked project with open newcomer issues, grouped by language."""
+    # The same set of projects that get a /p/ page in this render, so a Radar page link never 404s.
+    with_page = project_page_names(repositories, issues)
     beginner_counts: dict[str, int] = {}
     for issue in issues:
         if issue["level"] == "beginner":
@@ -6624,7 +6626,7 @@ def render_projects(
         for full_name, repo in entries:
             description = md_escape(shorten(repo.get("description") or "", 120))
             project = f"[{full_name}]({repo['url']}/issues)"
-            if page_projects.has_page(full_name, beginner_counts):
+            if full_name in with_page:
                 project += f" · [Radar page]({SITE_URL}{page_projects.page_slug(full_name)}/)"
             lines.append(
                 f"| {project} | {format_stars(repo['stars'])} | {repo['open_count']} "
