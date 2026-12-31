@@ -20,11 +20,11 @@ These are genuinely valued, and often scarcer than code:
 | --- | --- |
 | Reproducing bug reports | Maintainers spend a lot of time asking "can you give me steps to reproduce?". A clear reproduction on the issue saves them that. |
 | Triage | Pointing out duplicates, confirming a bug on the latest version, or noting that something is already fixed. |
-| Documentation | Fixing wrong instructions, adding missing examples, explaining a confusing option. |
-| Translations | Many projects need translators and have dedicated tooling for it. |
-| Tests | Adding coverage for untested behaviour, or turning a bug report into a failing test. |
+| Documentation | Fixing wrong instructions, adding missing examples, explaining a confusing option. [Find documentation issues](https://radar.tanbirramim.com/issues/?kind=docs&level=beginner). |
+| Translations | Many projects need translators and have dedicated tooling for it. [Find translation issues](https://radar.tanbirramim.com/issues/?kind=translation&level=beginner). |
+| Tests | Adding coverage for untested behaviour, or turning a bug report into a failing test. [Find testing issues](https://radar.tanbirramim.com/issues/?kind=tests&level=beginner). |
 | Reviewing | Once you know a project, careful reviews of other people's pull requests are valuable. |
-| Design, accessibility, UX | Many projects lack designers and accessibility testers. |
+| Design, accessibility, UX | Many projects lack designers and accessibility testers. [Find design issues](https://radar.tanbirramim.com/issues/?kind=design&level=beginner) or [accessibility issues](https://radar.tanbirramim.com/issues/?kind=accessibility&level=beginner). |
 | Answering questions | In discussions, forums or chat, helping other users is a contribution. |
 | Community building and outreach | Welcoming newcomers, writing project updates or tutorials, and sharing the project where it genuinely fits. Ask the maintainers before speaking for the project. |
 
